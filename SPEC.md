@@ -167,6 +167,8 @@ erDiagram
 | `explanation` | `text` | Nullable; feedback shown after answering (`multiple_choice`) |
 | `created_at` / `updated_at` | `timestamp` | Standard timestamps |
 
+> **Review Session Design (One Question = One Step):** Each multiple-choice question is stored as its own `steps` row (`type = multiple_choice`). A multi-question review session is simply multiple consecutive `multiple_choice` steps (grouped at the end of a material or interleaved after concept steps). This keeps the SoloLearn-style one-card-per-screen UX, requires no extra question tables, and lets learners resume mid-review via `user_step_progress`.
+>
 > **Extensibility Note:** Adding new step types later (e.g., `fill_in_the_blank`, `matching`) only requires adding a new case to `StepType` and either a `payload` JSON column or type-specific fields without breaking existing `content` and `multiple_choice` steps.
 
 #### `course_enrollments`
