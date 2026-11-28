@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Enums\CourseLevel;
 use App\Enums\CourseSubject;
 use Database\Factories\CourseFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,20 +14,26 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
-#[Fillable([
-    'slug',
-    'title',
-    'description',
-    'subject',
-    'level',
-    'thumbnail_path',
-    'is_published',
-    'created_by',
-])]
 class Course extends Model
 {
     /** @use HasFactory<CourseFactory> */
     use HasFactory;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'slug',
+        'title',
+        'description',
+        'subject',
+        'level',
+        'thumbnail_path',
+        'is_published',
+        'created_by',
+    ];
 
     /**
      * Get the attributes that should be cast.

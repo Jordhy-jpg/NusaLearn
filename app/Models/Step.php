@@ -4,30 +4,35 @@ namespace App\Models;
 
 use App\Enums\StepType;
 use Database\Factories\StepFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
-#[Fillable([
-    'learning_material_id',
-    'type',
-    'title',
-    'order',
-    'body',
-    'image_path',
-    'video_url',
-    'question_prompt',
-    'options',
-    'correct_option_index',
-    'explanation',
-])]
 class Step extends Model
 {
     /** @use HasFactory<StepFactory> */
     use HasFactory;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'learning_material_id',
+        'type',
+        'title',
+        'order',
+        'body',
+        'image_path',
+        'video_url',
+        'question_prompt',
+        'options',
+        'correct_option_index',
+        'explanation',
+    ];
 
     /**
      * Get the attributes that should be cast.
