@@ -2,64 +2,55 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Course;
 use App\Models\LearningMaterial;
-use Illuminate\Http\Request;
+use App\Services\ProgressionService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class LearningMaterialController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function show(Course $course, LearningMaterial $learningMaterial, ProgressionService $progression): View
     {
-        //
+        abort_unless($course->is_published, 404);
+
+        $learner = $progression->currentLearner();
+        $learningMaterial->load(['steps']);
+
+        $completedStepIds = $progression->completedStepIds($learner, $learningMaterial);
+        $isUnlocked = $progression->isMaterialUnlocked($learner, $learningMaterial);
+        $isCompleted = $progression->isMaterialCompleted($learner, $learningMaterial);
+
+        return view('materials.show', [
+            'course' => $course,
+            'material' => $learningMaterial,
+            'isUnlocked' => $isUnlocked,
+            'isCompleted' => $isCompleted,
+            'contentStepsCount' => $learningMaterial->steps->filter->isContent()->count(),
+            'quizStepsCount' => $learningMaterial->steps->filter->isMultipleChoice()->count(),
+            'completedStepsCount' => count($completedStepIds),
+            'totalStepsCount' => $learningMaterial->steps->count(),
+            'resumeStep' => $isUnlocked ? $progression->firstIncompleteStep($learner, $learningMaterial) : null,
+        ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function finish(Course $course, LearningMaterial $learningMaterial, ProgressionService $progression): View|RedirectResponse
     {
-        //
-    }
+        abort_unless($course->is_published, 404);
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
+        $learner = $progression->currentLearner();
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(LearningMaterial $learningMaterial)
-    {
-        //
-    }
+        if (! $progression->isMaterialCompleted($learner, $learningMaterial)) {
+            return redirect()
+                ->route('materials.show', [$course, $learningMaterial])
+                ->with('status', 'Complete every step in this material to finish it.');
+        }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(LearningMaterial $learningMaterial)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, LearningMaterial $learningMaterial)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(LearningMaterial $learningMaterial)
-    {
-        //
+        return view('materials.finish', [
+            'course' => $course,
+            'material' => $learningMaterial,
+            'nextMaterial' => $progression->nextMaterial($learningMaterial),
+            'courseSummary' => $progression->courseProgressSummary($learner, $course),
+        ]);
     }
 }
