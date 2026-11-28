@@ -1,58 +1,75 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# NusaLearn
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+An interactive, SoloLearn-inspired educational web platform built with Laravel, aligned with **UN Sustainable Development Goal 4 (Quality Education)** to support structured, accessible K-12 learning for Indonesian students.
 
-## About Laravel
+See [SPEC.md](./SPEC.md) for the full product specification, domain model, and team roadmap.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Team
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- David Pratama Chandra
+- Gilbert Krisyanto 
+- Jovian Aristo Uni 
+- Yalvin Clay 
+- Jordhy Alexander Wibisono 
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tech Stack
 
-## Learning Laravel
+- **Backend:** Laravel 13 (PHP 8.3+)
+- **Frontend:** Blade + Tailwind CSS v4 (`@tailwindcss/vite`)
+- **Database:** SQLite (default for local dev; standard migrations compatible with MySQL/PostgreSQL)
+- **Testing & Formatting:** Pest 5, Laravel Pint
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Current Status (Prototype / Demo Mode)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+The app is currently running in **globally accessible Demo Mode** (no login or role gates yet) so the core learning flow and progression engine can be tested end to end:
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- **Seeded Sample Courses:** 3 published K-12 Mathematics courses (*Addition Basics*, *Subtraction Basics*, *Multiplication Essentials*), each with 2 learning materials and 2–3 steps (`CourseSeeder`).
+- **Sequential Progression:** Materials unlock sequentially within a course, and steps unlock sequentially within a material (`ProgressionService`).
+- **Step Player:** Supports **Content** steps (Markdown text, optional image, optional privacy-enhanced YouTube embed) and **Multiple-Choice** review steps with retry-to-advance feedback and explanations.
+- **Dashboard & Catalog:** Searchable/filterable catalog, "Continue Learning" spotlight, `%` progress bars, completion badges, and progress reset (`POST /progress/reset`).
 
-## Agentic Development
+### Planned Next
+- Authentication & user roles (`Learner` / `Admin`)
+- `wire:navigate` (Livewire) for SPA-like page transitions
+- Admin CRUD panel for courses, learning materials, and steps
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Local Setup
 
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```fish
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+npm run build
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Start the development server:
 
-## Contributing
+```fish
+composer run dev
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Or run Laravel's built-in server directly:
 
-## Code of Conduct
+```fish
+php artisan serve
+npm run dev
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Running Tests & Code Style
 
-## Security Vulnerabilities
+```fish
+php artisan test --compact
+vendor/bin/pint --dirty --format agent
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Project Structure
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- `app/Enums/` — `UserRole`, `CourseSubject`, `CourseLevel`, `StepType`
+- `app/Models/` — `User`, `Course`, `LearningMaterial`, `Step`, `CourseEnrollment`, `UserMaterialProgress`, `UserStepProgress`
+- `app/Services/ProgressionService.php` — Enrollment, sequential unlocking, quiz checking, completion syncing, and progress reset
+- `app/Http/Controllers/` — `HomeController`, `DashboardController`, `CourseController`, `LearningMaterialController`, `StepController`, `ProgressResetController`
+- `resources/views/` — Layouts (`components/layouts/app.blade.php`, `components/layouts/player.blade.php`) and page views (`home`, `dashboard`, `catalog`, `courses`, `materials`, `steps`)
+- `database/seeders/CourseSeeder.php` — Idempotent sample K-12 course seeder
+- `tests/Feature/LearningFlowTest.php` — Pest feature tests for catalog, sequential locking, quiz retry-to-advance, completion, and reset
