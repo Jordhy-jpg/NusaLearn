@@ -10,8 +10,18 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+/**
+ * Handles viewing and completing individual content and multiple-choice steps within a learning material.
+ */
 class StepController extends Controller
 {
+    /**
+     * Display a single learning step if its material and preceding steps are unlocked.
+     *
+     * Aborts with 404 if the course is not published. Redirects to `courses.show` when the material is locked,
+     * or to the first incomplete step (falling back to `materials.show`) when the step is locked;
+     * otherwise renders `steps.show`.
+     */
     public function show(
         Course $course,
         LearningMaterial $learningMaterial,
@@ -57,6 +67,13 @@ class StepController extends Controller
         ]);
     }
 
+    /**
+     * Complete a content step or grade a multiple-choice quiz submission.
+     *
+     * Aborts with 404 if the course is not published, and redirects if the material or step is locked.
+     * Content steps redirect to the next step (`steps.show`) or `materials.finish`; multiple-choice
+     * steps validate `selected_option` and redirect back to `steps.show` with `quiz_result` flash data.
+     */
     public function complete(
         Request $request,
         Course $course,
@@ -84,6 +101,7 @@ class StepController extends Controller
 
         $nextStep = $progression->nextStep($step);
 
+        // Content steps are marked complete immediately and advance to the next step or material finish screen.
         if ($step->isContent()) {
             $progression->completeContentStep($learner, $step);
 
@@ -92,6 +110,7 @@ class StepController extends Controller
                 : redirect()->route('materials.finish', [$course, $learningMaterial]);
         }
 
+        // Constrain selected_option to the 0-based indices of the step's options.
         $maxIndex = max(0, count($step->options ?? []) - 1);
         $validated = $request->validate([
             'selected_option' => ['required', 'integer', 'min:0', "max:{$maxIndex}"],
@@ -100,6 +119,7 @@ class StepController extends Controller
         $selectedOption = (int) $validated['selected_option'];
         $result = $progression->submitMultipleChoiceAnswer($learner, $step, $selectedOption);
 
+        // Flash grading outcome, attempt count, explanation, and chosen option back to the step view.
         return redirect()
             ->route('steps.show', [$course, $learningMaterial, $step])
             ->with('quiz_result', [

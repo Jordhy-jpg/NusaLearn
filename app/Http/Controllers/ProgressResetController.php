@@ -7,8 +7,16 @@ use App\Services\ProgressionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
+/**
+ * Handles resetting demo learning progress for the current learner.
+ */
 class ProgressResetController extends Controller
 {
+    /**
+     * Reset learning progress for a single course (by `course` slug) or all courses.
+     *
+     * Redirects back to the previous page with a status flash message.
+     */
     public function store(Request $request, ProgressionService $progression): RedirectResponse
     {
         $learner = $progression->currentLearner();

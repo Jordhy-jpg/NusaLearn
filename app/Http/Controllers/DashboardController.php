@@ -7,8 +7,17 @@ use App\Models\UserMaterialProgress;
 use App\Services\ProgressionService;
 use Illuminate\View\View;
 
+/**
+ * Displays the learner dashboard with active course enrollments, a continue-learning target, and progress stats.
+ */
 class DashboardController extends Controller
 {
+    /**
+     * Display the current learner's dashboard.
+     *
+     * Filters enrollments to published courses, computes progress summaries and completion counts,
+     * and renders the `dashboard` view.
+     */
     public function index(ProgressionService $progression): View
     {
         $learner = $progression->currentLearner();
