@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\UserMaterialProgress;
 use Illuminate\Http\Request;
 
+/**
+ * Placeholder resource controller for user material progress with no implementation yet.
+ */
 class UserMaterialProgressController extends Controller
 {
     /**

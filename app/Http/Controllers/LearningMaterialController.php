@@ -8,8 +8,16 @@ use App\Services\ProgressionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
+/**
+ * Displays individual learning material pages and their completion summary screens within a course.
+ */
 class LearningMaterialController extends Controller
 {
+    /**
+     * Display a learning material's overview, step counts, and unlock/completion status.
+     *
+     * Aborts with 404 if the course is not published, and renders `materials.show`.
+     */
     public function show(Course $course, LearningMaterial $learningMaterial, ProgressionService $progression): View
     {
         abort_unless($course->is_published, 404);
@@ -34,6 +42,12 @@ class LearningMaterialController extends Controller
         ]);
     }
 
+    /**
+     * Display the completion summary for a finished learning material.
+     *
+     * Aborts with 404 if the course is not published. Redirects back to `materials.show` with a status
+     * message if the learner has not completed every step; otherwise renders `materials.finish`.
+     */
     public function finish(Course $course, LearningMaterial $learningMaterial, ProgressionService $progression): View|RedirectResponse
     {
         abort_unless($course->is_published, 404);

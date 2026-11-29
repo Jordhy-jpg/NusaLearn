@@ -3,20 +3,25 @@
 namespace App\Models;
 
 use Database\Factories\UserMaterialProgressFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable([
-    'user_id',
-    'learning_material_id',
-    'completed_at',
-])]
 class UserMaterialProgress extends Model
 {
     /** @use HasFactory<UserMaterialProgressFactory> */
     use HasFactory;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'user_id',
+        'learning_material_id',
+        'completed_at',
+    ];
 
     /**
      * Get the attributes that should be cast.

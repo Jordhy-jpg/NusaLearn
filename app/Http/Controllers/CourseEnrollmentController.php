@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\CourseEnrollment;
 use Illuminate\Http\Request;
 
+/**
+ * Placeholder resource controller for course enrollments with no implementation yet.
+ */
 class CourseEnrollmentController extends Controller
 {
     /**

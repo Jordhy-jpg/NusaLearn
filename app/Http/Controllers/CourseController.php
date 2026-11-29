@@ -11,8 +11,16 @@ use App\Services\ProgressionService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+/**
+ * Handles the public course catalog and individual course overview pages for the current learner.
+ */
 class CourseController extends Controller
 {
+    /**
+     * Display the published course catalog with optional search, subject, and level filters.
+     *
+     * Renders the `catalog.index` view with each course paired with the current learner's progress summary.
+     */
     public function index(Request $request, ProgressionService $progression): View
     {
         $learner = $progression->currentLearner();
@@ -56,6 +64,12 @@ class CourseController extends Controller
         ]);
     }
 
+    /**
+     * Display a published course overview and its ordered learning materials.
+     *
+     * Aborts with 404 if the course is not published, and renders `courses.show` with unlock,
+     * completion, and resume-step metadata for each material.
+     */
     public function show(Course $course, ProgressionService $progression): View
     {
         abort_unless($course->is_published, 404);
@@ -70,6 +84,7 @@ class CourseController extends Controller
             $completedStepIds = $progression->completedStepIds($learner, $material);
             $isCompleted = in_array($material->id, $completedMaterialIds, true);
             $isUnlocked = $progression->isMaterialUnlocked($learner, $material);
+            // Pick the first incomplete step to resume from, or fall back to the first step if all are complete.
             $resumeStep = $isUnlocked
                 ? ($material->steps->first(fn (Step $step): bool => ! in_array($step->id, $completedStepIds, true)) ?? $material->steps->first())
                 : null;

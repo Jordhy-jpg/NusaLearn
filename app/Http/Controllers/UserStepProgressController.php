@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\UserStepProgress;
 use Illuminate\Http\Request;
 
+/**
+ * Placeholder resource controller for user step progress with no implementation yet.
+ */
 class UserStepProgressController extends Controller
 {
     /**

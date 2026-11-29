@@ -3,21 +3,26 @@
 namespace App\Models;
 
 use Database\Factories\UserStepProgressFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable([
-    'user_id',
-    'step_id',
-    'attempts_count',
-    'completed_at',
-])]
 class UserStepProgress extends Model
 {
     /** @use HasFactory<UserStepProgressFactory> */
     use HasFactory;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'user_id',
+        'step_id',
+        'attempts_count',
+        'completed_at',
+    ];
 
     /**
      * Get the attributes that should be cast.
