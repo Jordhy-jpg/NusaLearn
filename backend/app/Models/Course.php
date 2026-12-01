@@ -9,4 +9,6 @@ class Course extends Model
 {
     /** @use HasFactory<\Database\Factories\CourseFactory> */
     use HasFactory;
+
+    protected $fillable = ['name', 'slug', 'description'];
 }
