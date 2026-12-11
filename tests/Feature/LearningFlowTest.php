@@ -4,17 +4,22 @@ use App\Enums\CourseLevel;
 use App\Enums\CourseSubject;
 use App\Models\Course;
 use App\Models\CourseEnrollment;
+use App\Models\User;
 use App\Models\UserMaterialProgress;
 use App\Models\UserStepProgress;
 use Database\Seeders\CourseSeeder;
 
 beforeEach(function (): void {
     $this->seed(CourseSeeder::class);
+    $this->actingAs(User::where('email', 'student@nusalearn.test')->firstOrFail());
 });
 
-test('landing page, dashboard, and catalog are globally accessible', function (): void {
+test('landing page and catalog are public while dashboard requires authentication', function (): void {
     $this->get(route('home'))->assertOk()->assertSee('Addition Basics');
-    $this->get(route('dashboard'))->assertOk()->assertSee('Demo Learner');
+    auth()->logout();
+    $this->get(route('dashboard'))->assertRedirect(route('login'));
+    $this->actingAs(User::where('email', 'student@nusalearn.test')->firstOrFail());
+    $this->get(route('dashboard'))->assertOk()->assertSee('Demo Student');
     $this->get(route('catalog.index'))
         ->assertOk()
         ->assertSee('Addition Basics')

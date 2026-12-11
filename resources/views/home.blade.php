@@ -12,6 +12,7 @@
             <div class="flex flex-wrap items-center gap-3 pt-1">
                 <a
                     href="{{ route('catalog.index') }}"
+                    wire:navigate
                     class="inline-flex items-center justify-center rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover transition-colors"
                 >
                     Open Catalog
@@ -19,6 +20,7 @@
 
                 <a
                     href="{{ route('dashboard') }}"
+                    wire:navigate
                     class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-surface px-5 py-2.5 text-sm font-semibold text-ink hover:bg-slate-50 transition-colors"
                 >
                     Go to Dashboard
@@ -27,6 +29,7 @@
                 @if ($continueTarget)
                     <a
                         href="{{ route('steps.show', [$continueTarget['course'], $continueTarget['material'], $continueTarget['step']]) }}"
+                        wire:navigate
                         class="inline-flex items-center justify-center rounded-xl bg-brand-soft px-5 py-2.5 text-sm font-semibold text-brand hover:bg-teal-100 transition-colors"
                     >
                         Resume {{ $continueTarget['course']->title }}
@@ -42,7 +45,7 @@
                 <h2 class="text-xl font-bold text-ink">Available courses</h2>
                 <p class="text-sm text-muted">Pick a course to preview its learning materials and try the step player.</p>
             </div>
-            <a href="{{ route('catalog.index') }}" class="text-sm font-semibold text-brand hover:text-brand-hover">
+            <a href="{{ route('catalog.index') }}" wire:navigate class="text-sm font-semibold text-brand hover:text-brand-hover">
                 View all
             </a>
         </div>
@@ -82,6 +85,7 @@
 
                         <a
                             href="{{ route('courses.show', $course) }}"
+                            wire:navigate
                             class="inline-flex items-center justify-center rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
                         >
                             {{ $summary['is_enrolled'] ? 'Continue course' : 'View course' }}

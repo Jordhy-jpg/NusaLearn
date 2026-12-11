@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\UserRole;
 use App\Models\Course;
 use App\Models\CourseEnrollment;
 use App\Models\LearningMaterial;
@@ -21,14 +20,7 @@ class ProgressionService
             return $authenticated;
         }
 
-        return User::firstOrCreate(
-            ['email' => 'learner@nusalearn.test'],
-            [
-                'name' => 'Demo Learner',
-                'password' => 'password',
-                'role' => UserRole::Learner,
-            ]
-        );
+        abort(401);
     }
 
     public function ensureEnrolled(User $user, Course $course): CourseEnrollment
@@ -309,6 +301,33 @@ class ProgressionService
             'is_completed' => $enrollment?->completed_at !== null,
             'next_material' => $nextMaterial,
             'next_step' => $nextStep,
+        ];
+    }
+
+    /**
+     * Return progress for an authenticated learner or an empty public preview summary.
+     *
+     * @return array{completed_steps: int, total_steps: int, percentage: int, completed_materials: int, total_materials: int, is_enrolled: bool, is_completed: bool, next_material: ?LearningMaterial, next_step: ?Step}
+     */
+    public function courseProgressSummaryFor(?User $user, Course $course): array
+    {
+        if ($user !== null) {
+            return $this->courseProgressSummary($user, $course);
+        }
+
+        $materials = $course->learningMaterials()->with('steps')->orderBy('order')->get();
+        $nextMaterial = $materials->first();
+
+        return [
+            'completed_steps' => 0,
+            'total_steps' => $materials->sum(fn (LearningMaterial $material): int => $material->steps->count()),
+            'percentage' => 0,
+            'completed_materials' => 0,
+            'total_materials' => $materials->count(),
+            'is_enrolled' => false,
+            'is_completed' => false,
+            'next_material' => $nextMaterial,
+            'next_step' => $nextMaterial?->steps->first(),
         ];
     }
 
