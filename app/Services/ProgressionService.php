@@ -65,6 +65,10 @@ class ProgressionService
 
     public function isMaterialUnlocked(User $user, LearningMaterial $material): bool
     {
+        if ($this->isMaterialCompleted($user, $material)) {
+            return true;
+        }
+
         $previousMaterial = LearningMaterial::query()
             ->where('course_id', $material->course_id)
             ->where('order', '<', $material->order)
@@ -80,6 +84,10 @@ class ProgressionService
 
     public function isStepUnlocked(User $user, Step $step): bool
     {
+        if ($this->isStepCompleted($user, $step)) {
+            return true;
+        }
+
         $material = $step->learningMaterial;
 
         if (! $this->isMaterialUnlocked($user, $material)) {

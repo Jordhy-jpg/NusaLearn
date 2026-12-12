@@ -50,6 +50,8 @@ class StepController extends Controller
             return redirect()->route('materials.show', [$course, $learningMaterial]);
         }
 
+        $progression->ensureEnrolled($learner, $course);
+
         $steps = $learningMaterial->steps()->orderBy('order')->get();
         $completedStepIds = $progression->completedStepIds($learner, $learningMaterial);
         $currentIndex = $steps->search(fn (Step $item): bool => $item->id === $step->id);

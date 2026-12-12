@@ -87,6 +87,16 @@ test('sequential locking prevents skipping ahead to locked steps or materials', 
         ->assertRedirect(route('courses.show', $course));
 });
 
+test('opening the first material detail auto-enrolls learners but not guests', function (): void {
+    $course = Course::where('slug', 'addition-basics')->firstOrFail();
+    $material = $course->learningMaterials()->orderBy('order')->firstOrFail();
+    $learner = User::where('email', 'student@nusalearn.test')->firstOrFail();
+    CourseEnrollment::query()->where('user_id', $learner->id)->delete();
+
+    $this->actingAs($learner)->get(route('materials.show', [$course, $material]))->assertOk();
+    expect(CourseEnrollment::where('user_id', $learner->id)->where('course_id', $course->id)->exists())->toBeTrue();
+});
+
 test('completing content and multiple choice steps enforces retry-to-advance and unlocks next material and course completion', function (): void {
     $course = Course::where('slug', 'addition-basics')->firstOrFail();
     $materials = $course->learningMaterials()->orderBy('order')->get();

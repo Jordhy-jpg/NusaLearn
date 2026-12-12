@@ -26,6 +26,10 @@ class LearningMaterialController extends Controller
         $learningMaterial->load(['steps']);
 
         $learner = auth()->user();
+        $firstMaterial = $course->learningMaterials()->orderBy('order')->first();
+        if ($learner instanceof User && $firstMaterial?->is($learningMaterial)) {
+            $progression->ensureEnrolled($learner, $course);
+        }
 
         $completedStepIds = $learner instanceof User
             ? $progression->completedStepIds($learner, $learningMaterial)
