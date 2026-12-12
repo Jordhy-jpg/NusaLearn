@@ -43,3 +43,5 @@ Route::scopeBindings()->group(function (): void {
     Route::get('/courses/{course}/materials/{learningMaterial}', [LearningMaterialController::class, 'show'])
         ->name('materials.show');
 });
+
+require __DIR__.'/admin.php';

@@ -71,9 +71,11 @@ test('profile updates name email and password only after confirming the current 
 
 test('profile and admin routes require authentication and admin privileges', function (): void {
     $this->get(route('profile.edit'))->assertRedirect(route('login'));
+    $this->get(route('admin.dashboard'))->assertRedirect(route('login'));
 
     $this->actingAs(User::factory()->create());
     $this->get(route('profile.edit'))->assertOk();
+    $this->get(route('admin.dashboard'))->assertForbidden();
 });
 
 test('public course pages do not create anonymous demo accounts', function (): void {
