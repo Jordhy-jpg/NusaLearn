@@ -76,7 +76,6 @@
 
         <footer class="border-t border-slate-200 bg-surface">
             <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                <span>NusaLearn — Interactive K-12 learning platform aligned with SDG 4 (Quality Education).</span>
                 <span>Learn at your own pace with NusaLearn.</span>
             </div>
         </footer>
