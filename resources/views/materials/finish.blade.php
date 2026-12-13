@@ -36,6 +36,7 @@
                 @if ($nextMaterial)
                     <a
                         href="{{ route('materials.show', [$course, $nextMaterial]) }}"
+                        wire:navigate
                         class="inline-flex items-center justify-center rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover transition-colors"
                     >
                         Next material: {{ $nextMaterial->title }}
@@ -44,6 +45,7 @@
 
                 <a
                     href="{{ route('dashboard') }}"
+                    wire:navigate
                     class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-surface px-5 py-2.5 text-sm font-semibold text-ink hover:bg-slate-50 transition-colors"
                 >
                     Back to dashboard
@@ -51,6 +53,7 @@
 
                 <a
                     href="{{ route('catalog.index') }}"
+                    wire:navigate
                     class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-surface px-5 py-2.5 text-sm font-semibold text-ink hover:bg-slate-50 transition-colors"
                 >
                     Back to catalog

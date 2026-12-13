@@ -9,6 +9,7 @@
             <div class="flex flex-wrap items-center gap-3">
                 <a
                     href="{{ route('catalog.index') }}"
+                    wire:navigate
                     class="inline-flex items-center justify-center rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-hover transition-colors"
                 >
                     Browse catalog
@@ -45,6 +46,7 @@
 
                     <a
                         href="{{ route('steps.show', [$continueTarget['course'], $continueTarget['material'], $continueTarget['step']]) }}"
+                        wire:navigate
                         class="inline-flex items-center justify-center rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover transition-colors shrink-0"
                     >
                         Resume lesson
@@ -77,6 +79,7 @@
                     <p class="mt-1 text-sm text-muted">Open the learning catalog and start your first lesson to see your progress here.</p>
                     <a
                         href="{{ route('catalog.index') }}"
+                        wire:navigate
                         class="mt-4 inline-flex items-center justify-center rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover transition-colors"
                     >
                         Explore learning catalog
@@ -117,6 +120,7 @@
 
                                 <a
                                     href="{{ route('courses.show', $course) }}"
+                                    wire:navigate
                                     class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-surface px-4 py-2 text-sm font-semibold text-ink hover:bg-slate-50 transition-colors"
                                 >
                                     {{ $summary['is_completed'] ? 'Review course' : 'Continue course' }}

@@ -15,6 +15,7 @@
         <title>{{ $title }} — NusaLearn</title>
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @livewireStyles
     </head>
     <body class="min-h-screen bg-canvas text-ink antialiased flex flex-col">
         <header class="sticky top-0 z-20 border-b border-slate-200 bg-surface">
@@ -22,6 +23,7 @@
                 <div class="flex items-center justify-between gap-4">
                     <a
                         href="{{ route('courses.show', $course) }}"
+                        wire:navigate
                         class="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink"
                     >
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -36,6 +38,7 @@
 
                     <a
                         href="{{ route('materials.show', [$course, $material]) }}"
+                        wire:navigate
                         class="text-xs font-medium text-muted hover:text-ink"
                     >
                         Overview
@@ -73,5 +76,6 @@
                 {{ $slot }}
             </div>
         </main>
+        @livewireScripts
     </body>
 </html>
