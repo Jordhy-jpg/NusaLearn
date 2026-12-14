@@ -2,7 +2,7 @@
     <div class="flex flex-col gap-8">
         <div class="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-surface p-6 sm:p-8">
             <div class="flex flex-wrap items-center justify-between gap-3">
-                <a href="{{ route('catalog.index') }}" class="text-sm font-medium text-muted hover:text-ink">
+                <a href="{{ route('catalog.index') }}" wire:navigate class="text-sm font-medium text-muted hover:text-ink">
                     Back to catalog
                 </a>
 
@@ -38,6 +38,7 @@
                 @if ($summary['next_material'] && $summary['next_step'])
                     <a
                         href="{{ route('steps.show', [$course, $summary['next_material'], $summary['next_step']]) }}"
+                        wire:navigate
                         class="inline-flex items-center justify-center rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover transition-colors"
                     >
                         {{ $summary['is_completed'] ? 'Review from start' : ($summary['is_enrolled'] ? 'Continue learning' : 'Start course') }}
@@ -117,6 +118,7 @@
                         <div class="flex items-center gap-2 shrink-0">
                             <a
                                 href="{{ route('materials.show', [$course, $material]) }}"
+                                wire:navigate
                                 class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-surface px-4 py-2 text-sm font-semibold text-ink hover:bg-slate-50 transition-colors"
                             >
                                 Details
@@ -125,6 +127,7 @@
                             @if ($isUnlocked && $item['resume_step'])
                                 <a
                                     href="{{ route('steps.show', [$course, $material, $item['resume_step']]) }}"
+                                    wire:navigate
                                     class="inline-flex items-center justify-center rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-hover transition-colors"
                                 >
                                     {{ $isCompleted ? 'Review' : 'Open' }}

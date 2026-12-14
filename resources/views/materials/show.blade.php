@@ -1,9 +1,9 @@
 <x-layouts.app :title="$material->title . ' — ' . $course->title">
     <div class="mx-auto max-w-3xl flex flex-col gap-6">
         <div class="flex items-center gap-2 text-sm text-muted">
-            <a href="{{ route('catalog.index') }}" class="hover:text-ink">Catalog</a>
+            <a href="{{ route('catalog.index') }}" wire:navigate class="hover:text-ink">Catalog</a>
             <span>/</span>
-            <a href="{{ route('courses.show', $course) }}" class="hover:text-ink">{{ $course->title }}</a>
+            <a href="{{ route('courses.show', $course) }}" wire:navigate class="hover:text-ink">{{ $course->title }}</a>
             <span>/</span>
             <span class="font-medium text-ink">{{ $material->title }}</span>
         </div>
@@ -50,9 +50,18 @@
                     <span class="font-medium text-ink">{{ $completedStepsCount }}/{{ $totalStepsCount }} done</span>
                 </div>
 
-                @if ($isUnlocked && $resumeStep)
+                @if (! auth()->check() && $resumeStep)
                     <a
                         href="{{ route('steps.show', [$course, $material, $resumeStep]) }}"
+                        wire:navigate
+                        class="inline-flex items-center justify-center rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover transition-colors"
+                    >
+                        Log in to start material
+                    </a>
+                @elseif ($isUnlocked && $resumeStep)
+                    <a
+                        href="{{ route('steps.show', [$course, $material, $resumeStep]) }}"
+                        wire:navigate
                         class="inline-flex items-center justify-center rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover transition-colors"
                     >
                         {{ $isCompleted ? 'Review material' : ($completedStepsCount > 0 ? 'Continue material' : 'Start material') }}
@@ -60,6 +69,7 @@
                 @else
                     <a
                         href="{{ route('courses.show', $course) }}"
+                        wire:navigate
                         class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:bg-slate-50 transition-colors"
                     >
                         Complete previous material first

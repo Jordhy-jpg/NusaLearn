@@ -4,17 +4,22 @@ use App\Enums\CourseLevel;
 use App\Enums\CourseSubject;
 use App\Models\Course;
 use App\Models\CourseEnrollment;
+use App\Models\User;
 use App\Models\UserMaterialProgress;
 use App\Models\UserStepProgress;
 use Database\Seeders\CourseSeeder;
 
 beforeEach(function (): void {
     $this->seed(CourseSeeder::class);
+    $this->actingAs(User::where('email', 'student@nusalearn.test')->firstOrFail());
 });
 
-test('landing page, dashboard, and catalog are globally accessible', function (): void {
+test('landing page and catalog are public while dashboard requires authentication', function (): void {
     $this->get(route('home'))->assertOk()->assertSee('Addition Basics');
-    $this->get(route('dashboard'))->assertOk()->assertSee('Demo Learner');
+    auth()->logout();
+    $this->get(route('dashboard'))->assertRedirect(route('login'));
+    $this->actingAs(User::where('email', 'student@nusalearn.test')->firstOrFail());
+    $this->get(route('dashboard'))->assertOk()->assertSee('Demo Student');
     $this->get(route('catalog.index'))
         ->assertOk()
         ->assertSee('Addition Basics')
@@ -80,6 +85,16 @@ test('sequential locking prevents skipping ahead to locked steps or materials', 
 
     $this->get(route('steps.show', [$course, $secondMaterial, $firstStepOfSecondMaterial]))
         ->assertRedirect(route('courses.show', $course));
+});
+
+test('opening the first material detail auto-enrolls learners but not guests', function (): void {
+    $course = Course::where('slug', 'addition-basics')->firstOrFail();
+    $material = $course->learningMaterials()->orderBy('order')->firstOrFail();
+    $learner = User::where('email', 'student@nusalearn.test')->firstOrFail();
+    CourseEnrollment::query()->where('user_id', $learner->id)->delete();
+
+    $this->actingAs($learner)->get(route('materials.show', [$course, $material]))->assertOk();
+    expect(CourseEnrollment::where('user_id', $learner->id)->where('course_id', $course->id)->exists())->toBeTrue();
 });
 
 test('completing content and multiple choice steps enforces retry-to-advance and unlocks next material and course completion', function (): void {

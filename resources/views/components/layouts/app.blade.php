@@ -8,29 +8,34 @@
         <title>{{ $title }}</title>
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @livewireStyles
     </head>
     <body class="min-h-screen bg-canvas text-ink antialiased flex flex-col">
         <header class="sticky top-0 z-20 border-b border-slate-200 bg-surface/95 backdrop-blur-xs">
             <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
                 <div class="flex items-center gap-6">
-                    <a href="{{ route('home') }}" class="flex items-center gap-2.5 text-lg font-bold tracking-tight text-ink">
+                    <a href="{{ route('home') }}" wire:navigate class="flex items-center gap-2.5 text-lg font-bold tracking-tight text-ink">
                         <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-sm font-bold text-white">N</span>
                         <span>NusaLearn</span>
                     </a>
 
                     <nav class="flex items-center gap-1 sm:gap-2">
-                        <a
-                            href="{{ route('dashboard') }}"
-                            @class([
-                                'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
-                                'bg-brand-soft text-brand' => request()->routeIs('dashboard'),
-                                'text-muted hover:bg-slate-100 hover:text-ink' => ! request()->routeIs('dashboard'),
-                            ])
-                        >
-                            Dashboard
-                        </a>
+                        @auth
+                            <a
+                                href="{{ route('dashboard') }}"
+                                wire:navigate
+                                @class([
+                                    'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
+                                    'bg-brand-soft text-brand' => request()->routeIs('dashboard'),
+                                    'text-muted hover:bg-slate-100 hover:text-ink' => ! request()->routeIs('dashboard'),
+                                ])
+                            >
+                                Dashboard
+                            </a>
+                        @endauth
                         <a
                             href="{{ route('catalog.index') }}"
+                            wire:navigate
                             @class([
                                 'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
                                 'bg-brand-soft text-brand' => request()->routeIs('catalog.*', 'courses.*', 'materials.*'),
@@ -43,9 +48,16 @@
                 </div>
 
                 <div class="flex items-center gap-3">
-                    <span class="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-muted">
-                        Demo Mode
-                    </span>
+                    @auth
+                        <a href="{{ route('profile.edit') }}" wire:navigate class="text-sm font-medium text-muted hover:text-ink">{{ auth()->user()->name }}</a>
+                        <form action="{{ route('logout') }}" method="POST">
+                            @csrf
+                            <button type="submit" class="text-sm font-semibold text-brand hover:text-brand-hover">Log out</button>
+                        </form>
+                    @else
+                        <a href="{{ route('login') }}" wire:navigate class="text-sm font-semibold text-muted hover:text-ink">Log in</a>
+                        <a href="{{ route('register') }}" wire:navigate class="rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-white hover:bg-brand-hover">Sign up</a>
+                    @endauth
                 </div>
             </div>
         </header>
@@ -64,9 +76,9 @@
 
         <footer class="border-t border-slate-200 bg-surface">
             <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                <span>NusaLearn — Interactive K-12 learning platform aligned with SDG 4 (Quality Education).</span>
-                <span>Prototype preview (globally accessible demo mode)</span>
+                <span>Learn at your own pace with NusaLearn.</span>
             </div>
         </footer>
+        @livewireScripts
     </body>
 </html>

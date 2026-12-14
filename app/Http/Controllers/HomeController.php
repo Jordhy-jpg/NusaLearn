@@ -18,7 +18,7 @@ class HomeController extends Controller
      */
     public function index(ProgressionService $progression): View
     {
-        $learner = $progression->currentLearner();
+        $learner = auth()->user();
 
         $featuredCourses = Course::published()
             ->withCount(['learningMaterials', 'steps'])
@@ -27,13 +27,13 @@ class HomeController extends Controller
             ->map(function (Course $course) use ($progression, $learner): array {
                 return [
                     'course' => $course,
-                    'summary' => $progression->courseProgressSummary($learner, $course),
+                    'summary' => $progression->courseProgressSummaryFor($learner, $course),
                 ];
             });
 
         return view('home', [
             'featuredCourses' => $featuredCourses,
-            'continueTarget' => $progression->continueLearningTarget($learner),
+            'continueTarget' => $learner ? $progression->continueLearningTarget($learner) : null,
         ]);
     }
 }

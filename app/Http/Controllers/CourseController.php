@@ -23,7 +23,7 @@ class CourseController extends Controller
      */
     public function index(Request $request, ProgressionService $progression): View
     {
-        $learner = $progression->currentLearner();
+        $learner = auth()->user();
         $search = trim($request->string('q')->toString());
         $subject = CourseSubject::tryFrom($request->string('subject')->toString());
         $level = CourseLevel::tryFrom($request->string('level')->toString());
@@ -50,7 +50,7 @@ class CourseController extends Controller
         $courses = $coursesQuery->get()->map(function (Course $course) use ($progression, $learner): array {
             return [
                 'course' => $course,
-                'summary' => $progression->courseProgressSummary($learner, $course),
+                'summary' => $progression->courseProgressSummaryFor($learner, $course),
             ];
         });
 
@@ -74,16 +74,18 @@ class CourseController extends Controller
     {
         abort_unless($course->is_published, 404);
 
-        $learner = $progression->currentLearner();
+        $learner = auth()->user();
         $course->load(['learningMaterials.steps']);
 
-        $summary = $progression->courseProgressSummary($learner, $course);
-        $completedMaterialIds = $progression->completedMaterialIds($learner, $course);
+        $summary = $progression->courseProgressSummaryFor($learner, $course);
+        $completedMaterialIds = $learner ? $progression->completedMaterialIds($learner, $course) : [];
 
         $materials = $course->learningMaterials->map(function (LearningMaterial $material) use ($progression, $learner, $completedMaterialIds): array {
-            $completedStepIds = $progression->completedStepIds($learner, $material);
+            $completedStepIds = $learner ? $progression->completedStepIds($learner, $material) : [];
             $isCompleted = in_array($material->id, $completedMaterialIds, true);
-            $isUnlocked = $progression->isMaterialUnlocked($learner, $material);
+            $isUnlocked = $learner
+                ? $progression->isMaterialUnlocked($learner, $material)
+                : $material->order === 1;
             // Pick the first incomplete step to resume from, or fall back to the first step if all are complete.
             $resumeStep = $isUnlocked
                 ? ($material->steps->first(fn (Step $step): bool => ! in_array($step->id, $completedStepIds, true)) ?? $material->steps->first())

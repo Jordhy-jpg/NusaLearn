@@ -19,16 +19,67 @@ class CourseSeeder extends Seeder
      */
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            return;
+        }
+
         $demoUser = User::firstOrCreate(
-            ['email' => 'learner@nusalearn.test'],
+            ['email' => 'student@nusalearn.test'],
             [
-                'name' => 'Demo Learner',
+                'name' => 'Demo Student',
                 'password' => 'password',
                 'role' => UserRole::Learner,
             ]
         );
 
+        $admin = User::firstOrCreate(
+            ['email' => 'admin@nusalearn.test'],
+            ['name' => 'Demo Admin', 'password' => 'password', 'role' => UserRole::Admin]
+        );
+
         $courses = [
+            [
+                'slug' => 'linear-equations-everyday-problems',
+                'title' => 'Linear Equations & Everyday Problem Solving',
+                'description' => 'Model everyday situations with linear equations, using Indonesian shopping and travel examples.',
+                'subject' => CourseSubject::Mathematics,
+                'level' => CourseLevel::JuniorHigh,
+                'materials' => [
+                    [
+                        'slug' => 'variables-and-expressions', 'title' => 'Variables & Expressions',
+                        'description' => 'Use variables to represent unknown quantities.',
+                        'learning_objectives' => ['Represent unknown values with variables.', 'Evaluate simple algebraic expressions.'], 'order' => 1,
+                        'steps' => [
+                            ['type' => StepType::Content, 'title' => 'A Letter for the Unknown', 'order' => 1, 'body' => 'A variable such as x stands for a number we do not know yet. If one notebook costs x rupiah, three notebooks cost 3x rupiah.'],
+                            ['type' => StepType::MultipleChoice, 'title' => 'Write an Expression', 'order' => 2, 'question_prompt' => 'If one snack costs x rupiah, what is the cost of four snacks?', 'options' => ['x + 4', '4x', 'x / 4', '4 - x'], 'correct_option_index' => 1, 'explanation' => 'Four equal costs of x add to 4x.'],
+                            ['type' => StepType::Content, 'title' => 'Substitute a Value', 'order' => 3, 'body' => 'When x = 2, the expression 3x means 3 × 2, which equals 6. Replace the variable with its value before calculating.'],
+                            ['type' => StepType::MultipleChoice, 'title' => 'Evaluate an Expression', 'order' => 4, 'question_prompt' => 'If x = 5, what is 2x + 1?', 'options' => ['7', '10', '11', '12'], 'correct_option_index' => 2, 'explanation' => 'Substitute 5 for x: 2 × 5 + 1 = 11.'],
+                        ],
+                    ],
+                    [
+                        'slug' => 'solving-linear-equations', 'title' => 'Solving Linear Equations',
+                        'description' => 'Find unknown values by keeping both sides of an equation balanced.',
+                        'learning_objectives' => ['Solve one-step linear equations.', 'Check solutions by substitution.'], 'order' => 2,
+                        'steps' => [
+                            ['type' => StepType::Content, 'title' => 'Keep Both Sides Balanced', 'order' => 1, 'body' => 'An equation is like a balanced scale. Whatever operation you apply to one side, apply to the other side too.', 'video_url' => 'https://www.youtube.com/watch?v=jWpiMu5LNdg'],
+                            ['type' => StepType::MultipleChoice, 'title' => 'Solve for x', 'order' => 2, 'question_prompt' => 'Solve x + 7 = 15.', 'options' => ['6', '7', '8', '22'], 'correct_option_index' => 2, 'explanation' => 'Subtract 7 from both sides. x = 15 − 7 = 8.'],
+                            ['type' => StepType::Content, 'title' => 'Undo Multiplication', 'order' => 3, 'body' => 'For 3x = 18, divide both sides by 3 to isolate x. This gives x = 6.'],
+                            ['type' => StepType::MultipleChoice, 'title' => 'Check the Solution', 'order' => 4, 'question_prompt' => 'If 3x = 18, what value of x makes the equation true?', 'options' => ['5', '6', '15', '21'], 'correct_option_index' => 1, 'explanation' => '3 × 6 = 18, so x = 6.'],
+                        ],
+                    ],
+                    [
+                        'slug' => 'equations-in-daily-life', 'title' => 'Equations in Daily Life',
+                        'description' => 'Translate simple shopping and transport situations into equations.',
+                        'learning_objectives' => ['Model a real situation with an equation.', 'Interpret the solution in context.'], 'order' => 3,
+                        'steps' => [
+                            ['type' => StepType::Content, 'title' => 'Model a Purchase', 'order' => 1, 'body' => 'Two identical books and a 5,000-rupiah pen cost 25,000 rupiah. If b is the price of one book, write 2b + 5,000 = 25,000.'],
+                            ['type' => StepType::MultipleChoice, 'title' => 'Find the Book Price', 'order' => 2, 'question_prompt' => 'Using 2b + 5,000 = 25,000, what is one book’s price?', 'options' => ['5,000 rupiah', '10,000 rupiah', '12,500 rupiah', '20,000 rupiah'], 'correct_option_index' => 1, 'explanation' => 'Subtract 5,000, then divide 20,000 by 2. Each book costs 10,000 rupiah.'],
+                            ['type' => StepType::Content, 'title' => 'Represent a Fare', 'order' => 3, 'body' => 'A ride may have a fixed starting fee plus a cost per kilometre. An equation can represent the total fare and help estimate a trip cost.'],
+                            ['type' => StepType::MultipleChoice, 'title' => 'Travel Cost Review', 'order' => 4, 'question_prompt' => 'A ride costs 4,000 rupiah plus 2,000 rupiah per kilometre. What is the cost for 3 km?', 'options' => ['6,000 rupiah', '8,000 rupiah', '10,000 rupiah', '12,000 rupiah'], 'correct_option_index' => 2, 'explanation' => 'The total is 4,000 + 2,000 × 3 = 10,000 rupiah.'],
+                        ],
+                    ],
+                ],
+            ],
             [
                 'slug' => 'addition-basics',
                 'title' => 'Addition Basics',
@@ -296,6 +347,50 @@ MD,
                     ],
                 ],
             ],
+            [
+                'slug' => 'ecosystems-energy-flow', 'title' => 'Ecosystems & Energy Flow in Indonesia',
+                'description' => 'Explore Indonesian ecosystems, food chains, and the flow of energy through living communities.',
+                'subject' => CourseSubject::Science, 'level' => CourseLevel::JuniorHigh,
+                'materials' => [
+                    ['slug' => 'ecosystem-communities', 'title' => 'Ecosystem Communities', 'description' => 'Identify living and non-living parts of ecosystems.', 'learning_objectives' => ['Distinguish biotic and abiotic factors.', 'Describe interactions in an Indonesian ecosystem.'], 'order' => 1, 'steps' => [
+                        ['type' => StepType::Content, 'title' => 'Living Together', 'order' => 1, 'body' => 'An ecosystem includes living things and their surroundings. In a mangrove forest, plants, crabs, birds, mud, water, and sunlight interact.'],
+                        ['type' => StepType::MultipleChoice, 'title' => 'Biotic or Abiotic?', 'order' => 2, 'question_prompt' => 'Which is a biotic factor in a mangrove ecosystem?', 'options' => ['Sunlight', 'Mud', 'Crab', 'Salt water'], 'correct_option_index' => 2, 'explanation' => 'A crab is living, so it is biotic.'],
+                        ['type' => StepType::MultipleChoice, 'title' => 'Review: Ecosystem', 'order' => 3, 'question_prompt' => 'What is an ecosystem?', 'options' => ['Only animals in a place', 'Living things interacting with their environment', 'A type of weather', 'A group of rocks'], 'correct_option_index' => 1, 'explanation' => 'An ecosystem includes organisms and the environment they interact with.'],
+                        ['type' => StepType::Content, 'title' => 'Interactions in a Mangrove', 'order' => 4, 'body' => 'Mangrove roots shelter young fish and crabs. These animals can feed on smaller organisms, while birds may feed on crabs. Each population is connected to others.'],
+                    ]],
+                    ['slug' => 'food-chains-energy', 'title' => 'Food Chains & Energy', 'description' => 'Follow energy from producers through consumers.', 'learning_objectives' => ['Identify producers and consumers.', 'Trace energy through a food chain.'], 'order' => 2, 'steps' => [
+                        ['type' => StepType::Content, 'title' => 'Where Energy Begins', 'order' => 1, 'body' => 'Plants capture sunlight and store energy as food. A food chain might be grass → grasshopper → frog → snake.'],
+                        ['type' => StepType::MultipleChoice, 'title' => 'Find the Producer', 'order' => 2, 'question_prompt' => 'In grass → grasshopper → frog, which organism is the producer?', 'options' => ['Grass', 'Grasshopper', 'Frog', 'All three'], 'correct_option_index' => 0, 'explanation' => 'Grass makes its own food using sunlight.'],
+                        ['type' => StepType::MultipleChoice, 'title' => 'Energy Flow Review', 'order' => 3, 'question_prompt' => 'What is the original energy source for most food chains?', 'options' => ['Soil', 'The Sun', 'Wind', 'Rain'], 'correct_option_index' => 1, 'explanation' => 'Most food-chain energy begins with sunlight.'],
+                        ['type' => StepType::Content, 'title' => 'Energy Moves Along', 'order' => 4, 'body' => 'When a grasshopper eats a plant, some stored energy moves to the grasshopper. A frog may then get energy by eating the grasshopper.'],
+                    ]],
+                    ['slug' => 'ecosystem-balance', 'title' => 'Ecosystem Balance', 'description' => 'See how changes to one population can affect a food web.', 'learning_objectives' => ['Explain how populations depend on one another.', 'Predict an effect of change in a food web.'], 'order' => 3, 'steps' => [
+                        ['type' => StepType::Content, 'title' => 'Connected Populations', 'order' => 1, 'body' => 'A food web connects many food chains. In a rice field, insects may eat plants, frogs may eat insects, and snakes may eat frogs.'],
+                        ['type' => StepType::MultipleChoice, 'title' => 'Predict a Change', 'order' => 2, 'question_prompt' => 'If the number of frogs falls, what may happen to the insects they eat?', 'options' => ['Their number may rise', 'They all become plants', 'Their number must fall', 'Nothing can change'], 'correct_option_index' => 0, 'explanation' => 'With fewer frogs eating them, insect numbers may increase.'],
+                        ['type' => StepType::MultipleChoice, 'title' => 'Review: Food Webs', 'order' => 3, 'question_prompt' => 'Why can a change in one population affect others?', 'options' => ['Populations interact in food webs', 'All organisms are identical', 'Energy disappears', 'Habitats never change'], 'correct_option_index' => 0, 'explanation' => 'Organisms depend on one another for food and other resources.'],
+                        ['type' => StepType::Content, 'title' => 'Protecting Habitats', 'order' => 4, 'body' => 'Protecting habitats such as mangroves and forests helps preserve the many populations connected within their food webs.'],
+                    ]],
+                ],
+            ],
+            [
+                'slug' => 'critical-reading-main-ideas', 'title' => 'Critical Reading & Finding Main Ideas',
+                'description' => 'Build reading skills by identifying central ideas and supporting details in familiar contexts.',
+                'subject' => CourseSubject::Reading, 'level' => CourseLevel::Elementary,
+                'materials' => [
+                    ['slug' => 'main-ideas-details', 'title' => 'Main Ideas & Details', 'description' => 'Find what a paragraph is mostly about and how details support it.', 'learning_objectives' => ['Identify a paragraph’s main idea.', 'Distinguish supporting details from the central idea.'], 'order' => 1, 'steps' => [
+                        ['type' => StepType::Content, 'title' => 'What Is the Main Idea?', 'order' => 1, 'body' => 'The main idea tells what a text is mostly about. Supporting details explain or give examples of that idea.'],
+                        ['type' => StepType::MultipleChoice, 'title' => 'Choose the Main Idea', 'order' => 2, 'question_prompt' => 'A paragraph says that mangroves protect coastlines, provide shelter for fish, and support crabs. What is its main idea?', 'options' => ['Crabs are small', 'Mangroves support coastal life', 'Fish live in water', 'Coastlines are sandy'], 'correct_option_index' => 1, 'explanation' => 'The details all support the broader idea that mangroves support coastal life.'],
+                        ['type' => StepType::MultipleChoice, 'title' => 'Review: Supporting Detail', 'order' => 3, 'question_prompt' => 'Which sentence is most likely a supporting detail?', 'options' => ['A broad statement about the whole text', 'A fact that explains the main idea', 'The title only', 'An unrelated opinion'], 'correct_option_index' => 1, 'explanation' => 'Supporting details give facts or examples that explain the main idea.'],
+                        ['type' => StepType::Content, 'title' => 'Put Details Together', 'order' => 4, 'body' => 'When several details describe the same topic, ask what they have in common. That shared point often expresses the main idea.'],
+                    ]],
+                    ['slug' => 'reading-with-evidence', 'title' => 'Reading with Evidence', 'description' => 'Use evidence in a passage to make careful conclusions.', 'learning_objectives' => ['Locate evidence in a text.', 'Use details to support an inference.'], 'order' => 2, 'steps' => [
+                        ['type' => StepType::Content, 'title' => 'Evidence and Inference', 'order' => 1, 'body' => 'An inference is a reasonable conclusion based on clues in a text and what you already know. Point to evidence that supports it.'],
+                        ['type' => StepType::MultipleChoice, 'title' => 'Use a Clue', 'order' => 2, 'question_prompt' => 'A passage says dark clouds gather and people open umbrellas. What can you infer?', 'options' => ['It may rain', 'It is lunchtime', 'The road is empty', 'The sun is setting'], 'correct_option_index' => 0, 'explanation' => 'Dark clouds and umbrellas are clues that rain may be coming.'],
+                        ['type' => StepType::MultipleChoice, 'title' => 'Evidence Review', 'order' => 3, 'question_prompt' => 'What makes an inference strong?', 'options' => ['It is a guess without clues', 'It is supported by text evidence', 'It repeats the title', 'It ignores the passage'], 'correct_option_index' => 1, 'explanation' => 'A sound inference connects clues from the text to a reasonable conclusion.'],
+                        ['type' => StepType::Content, 'title' => 'Cite the Clue', 'order' => 4, 'body' => 'When explaining an inference, point to the words or details that led you to it. Evidence lets another reader follow your reasoning.'],
+                    ]],
+                ],
+            ],
         ];
 
         foreach ($courses as $courseData) {
@@ -307,7 +402,7 @@ MD,
                     'subject' => $courseData['subject'],
                     'level' => $courseData['level'],
                     'is_published' => true,
-                    'created_by' => $demoUser->id,
+                    'created_by' => $admin->id,
                 ]
             );
 
@@ -335,6 +430,7 @@ MD,
                             'type' => $stepData['type'],
                             'title' => $stepData['title'],
                             'body' => $stepData['body'] ?? null,
+                            'video_url' => $stepData['video_url'] ?? null,
                             'question_prompt' => $stepData['question_prompt'] ?? null,
                             'options' => $stepData['options'] ?? null,
                             'correct_option_index' => $stepData['correct_option_index'] ?? null,

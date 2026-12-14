@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Course;
 use App\Models\LearningMaterial;
+use App\Models\User;
 use App\Services\ProgressionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -22,12 +23,22 @@ class LearningMaterialController extends Controller
     {
         abort_unless($course->is_published, 404);
 
-        $learner = $progression->currentLearner();
         $learningMaterial->load(['steps']);
 
-        $completedStepIds = $progression->completedStepIds($learner, $learningMaterial);
-        $isUnlocked = $progression->isMaterialUnlocked($learner, $learningMaterial);
-        $isCompleted = $progression->isMaterialCompleted($learner, $learningMaterial);
+        $learner = auth()->user();
+        $firstMaterial = $course->learningMaterials()->orderBy('order')->first();
+        if ($learner instanceof User && $firstMaterial?->is($learningMaterial)) {
+            $progression->ensureEnrolled($learner, $course);
+        }
+
+        $completedStepIds = $learner instanceof User
+            ? $progression->completedStepIds($learner, $learningMaterial)
+            : [];
+        $isUnlocked = $learner === null || $progression->isMaterialUnlocked($learner, $learningMaterial);
+        $isCompleted = $learner instanceof User && $progression->isMaterialCompleted($learner, $learningMaterial);
+        $resumeStep = $learner instanceof User
+            ? ($isUnlocked ? $progression->firstIncompleteStep($learner, $learningMaterial) : null)
+            : $learningMaterial->steps->sortBy('order')->first();
 
         return view('materials.show', [
             'course' => $course,
@@ -38,7 +49,7 @@ class LearningMaterialController extends Controller
             'quizStepsCount' => $learningMaterial->steps->filter->isMultipleChoice()->count(),
             'completedStepsCount' => count($completedStepIds),
             'totalStepsCount' => $learningMaterial->steps->count(),
-            'resumeStep' => $isUnlocked ? $progression->firstIncompleteStep($learner, $learningMaterial) : null,
+            'resumeStep' => $resumeStep,
         ]);
     }
 

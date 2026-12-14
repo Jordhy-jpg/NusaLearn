@@ -61,7 +61,7 @@
         @if ($search !== '' || $selectedSubject || $selectedLevel)
             <div class="flex items-center justify-between text-sm text-muted">
                 <span>Showing {{ $courses->count() }} matching {{ Str::plural('course', $courses->count()) }}</span>
-                <a href="{{ route('catalog.index') }}" class="font-medium text-brand hover:text-brand-hover">
+                <a href="{{ route('catalog.index') }}" wire:navigate class="font-medium text-brand hover:text-brand-hover">
                     Clear filters
                 </a>
             </div>
@@ -73,6 +73,7 @@
                 <p class="mt-1 text-sm text-muted">Try clearing your search or choosing a different subject.</p>
                 <a
                     href="{{ route('catalog.index') }}"
+                    wire:navigate
                     class="mt-4 inline-flex items-center justify-center rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-hover transition-colors"
                 >
                     Show all courses
@@ -122,6 +123,7 @@
 
                             <a
                                 href="{{ route('courses.show', $course) }}"
+                                wire:navigate
                                 class="inline-flex items-center justify-center rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-hover transition-colors"
                             >
                                 {{ $summary['is_completed'] ? 'Review course' : ($summary['is_enrolled'] ? 'Continue course' : 'Start course') }}
