@@ -49,6 +49,19 @@
 
                 <div class="flex items-center gap-3">
                     @auth
+                        @if (auth()->user()->isAdmin())
+                            <a
+                                href="{{ route('admin.dashboard') }}"
+                                wire:navigate
+                                @class([
+                                    'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
+                                    'bg-brand-soft text-brand' => request()->routeIs('admin.*'),
+                                    'text-muted hover:bg-slate-100 hover:text-ink' => ! request()->routeIs('admin.*'),
+                                ])
+                            >
+                                Admin
+                            </a>
+                        @endif
                         <a href="{{ route('profile.edit') }}" wire:navigate class="text-sm font-medium text-muted hover:text-ink">{{ auth()->user()->name }}</a>
                         <form action="{{ route('logout') }}" method="POST">
                             @csrf

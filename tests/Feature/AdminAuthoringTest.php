@@ -173,3 +173,42 @@ it('compacts sparse quiz options and remaps the correct option', function (): vo
         'correct_option_index' => 1,
     ])->assertSessionHasErrors('correct_option_index');
 });
+
+it('shows the admin navbar link only to admins and links admin dashboard to courses', function (): void {
+    $admin = User::factory()->create(['name' => 'Demo Admin', 'role' => UserRole::Admin]);
+    $learner = User::factory()->create(['name' => 'Demo Learner', 'role' => UserRole::Learner]);
+
+    $this->actingAs($admin)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertSeeInOrder([route('admin.dashboard'), 'Admin', 'Demo Admin'], false);
+
+    $this->actingAs($learner)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertDontSee(route('admin.dashboard'), false);
+
+    $this->actingAs($admin)
+        ->get(route('admin.dashboard'))
+        ->assertOk()
+        ->assertSee(route('admin.courses.index'), false)
+        ->assertSee('Manage courses');
+});
+
+it('disables hidden multiple choice inputs when creating a content step', function (): void {
+    $this->actingAs(User::factory()->create(['role' => UserRole::Admin]));
+    $material = LearningMaterial::factory()->create([
+        'course_id' => adminCourse()->id,
+        'slug' => 'content-step-'.uniqid(),
+        'title' => 'Content Lesson',
+        'description' => 'Description',
+        'learning_objectives' => ['Objective'],
+        'order' => 1,
+    ]);
+
+    $response = $this->get(route('admin.materials.steps.create', $material))->assertOk();
+    $html = $response->getContent();
+
+    expect($html)->toContain('data-multiple-choice  hidden')
+        ->and($html)->toMatch('/name="options\[\]"[^>]*required[^>]*disabled/');
+});
